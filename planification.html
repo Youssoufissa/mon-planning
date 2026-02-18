@@ -1,0 +1,3123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Planning Personnel Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --revision: #667eea;
+            --sport: #f093fb;
+            --repos: #4facfe;
+            --cours: #43e97b;
+            --projet: #fa709a;
+            --visite: #a8edea;
+            --coran: #ffecd2;
+            --repas: #fccb90;
+            --travail: #ff6b6b;
+            --loisir: #c3cfe2;
+            --priere: #b8c6db;
+            --personnel: #64b5f6;
+            --bg-dark: #1a1a2e;
+            --bg-medium: #16213e;
+            --bg-light: #0f3460;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-medium) 50%, var(--bg-light) 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        body.light-theme {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+        }
+
+        body.light-theme .glass-card,
+        body.light-theme .main-header,
+        body.light-theme .nav-tabs-custom,
+        body.light-theme .modal-content {
+            background: rgba(255,255,255,0.9);
+            color: #333;
+        }
+
+        body.light-theme .form-control,
+        body.light-theme .form-select {
+            background: rgba(0,0,0,0.05);
+            color: #333;
+            border-color: rgba(0,0,0,0.1);
+        }
+
+        /* Header */
+        .main-header {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .current-date {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs-custom {
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            padding: 5px;
+            margin: 15px 0;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .nav-tabs-custom::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .nav-tabs-custom::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        .nav-tabs-custom .nav-link {
+            color: rgba(255,255,255,0.7);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-tabs-custom .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .nav-tabs-custom .nav-link.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: #fff;
+        }
+
+        /* Cards */
+        .glass-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Calendar Header */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .calendar-nav-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: scale(1.1);
+        }
+
+        /* Week Grid */
+        .week-container {
+            overflow-x: auto;
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: 70px repeat(7, minmax(100px, 1fr));
+            gap: 3px;
+            min-width: 900px;
+        }
+
+        .day-header {
+            text-align: center;
+            padding: 12px 5px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .day-header.today {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+        }
+
+        .time-slot {
+            padding: 6px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.6);
+            border-right: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .time-slot.night {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .calendar-cell {
+            min-height: 50px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 6px;
+            padding: 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calendar-cell:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .calendar-cell.night {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        /* Event Items */
+        .event-item {
+            padding: 4px 8px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            margin-bottom: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .event-item:hover {
+            transform: scale(1.02);
+            z-index: 10;
+        }
+
+        .event-item.revision { background: linear-gradient(135deg, var(--revision), #764ba2); }
+        .event-item.sport { background: linear-gradient(135deg, var(--sport), #f5576c); }
+        .event-item.repos { background: linear-gradient(135deg, var(--repos), #00f2fe); }
+        .event-item.cours { background: linear-gradient(135deg, var(--cours), #38f9d7); }
+        .event-item.projet { background: linear-gradient(135deg, var(--projet), #fee140); }
+        .event-item.visite { background: linear-gradient(135deg, #a8edea, #fed6e3); color: #333; }
+        .event-item.coran { background: linear-gradient(135deg, var(--coran), #fcb69f); color: #333; }
+        .event-item.repas { background: linear-gradient(135deg, var(--repas), #d57eeb); }
+        .event-item.travail { background: linear-gradient(135deg, var(--travail), #feca57); }
+        .event-item.loisir { background: linear-gradient(135deg, var(--loisir), #667eea); }
+        .event-item.priere { background: linear-gradient(135deg, var(--priere), #f5f7fa); color: #333; }
+        .event-item.personnel { background: linear-gradient(135deg, var(--personnel), #1976d2); }
+
+        /* Month Calendar */
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+
+        .month-day-header {
+            text-align: center;
+            padding: 10px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .month-day {
+            min-height: 100px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .month-day:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .month-day.today {
+            border: 2px solid #667eea;
+        }
+
+        .month-day.other-month {
+            opacity: 0.4;
+        }
+
+        .month-day-number {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .month-event {
+            font-size: 0.65rem;
+            padding: 2px 5px;
+            border-radius: 3px;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Modal Styles */
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal-footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .form-control, .form-select {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            border-radius: 10px;
+            padding: 10px 15px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255,255,255,0.15);
+            border-color: #667eea;
+            color: #fff;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+        }
+
+        .form-control::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .form-select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-outline-custom {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: #fff;
+            padding: 10px 25px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-custom:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Statistics */
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.15);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+        }
+
+        /* Category Legend */
+        .category-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .legend-item:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .legend-item.active {
+            background: rgba(102, 126, 234, 0.3);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        /* Progress Bars */
+        .progress-custom {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-custom {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        /* Task List */
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .task-item:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .task-checkbox.completed {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-color: transparent;
+        }
+
+        .task-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .task-title.completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .task-time {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .task-category {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .task-action-btn {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.5);
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .task-action-btn:hover {
+            color: #fff;
+        }
+
+        .task-action-btn.delete:hover {
+            color: #ff6b6b;
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            color: #fff;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        /* Timer */
+        .timer-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .timer-btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .timer-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .timer-btn.start {
+            background: linear-gradient(45deg, #43e97b, #38f9d7);
+            color: #fff;
+        }
+
+        .timer-btn.pause {
+            background: linear-gradient(45deg, #fa709a, #fee140);
+            color: #fff;
+        }
+
+        .timer-btn.reset {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Quotes */
+        .quote-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .quote-text {
+            font-size: 1.1rem;
+            font-style: italic;
+            margin-bottom: 10px;
+        }
+
+        .quote-author {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Goals */
+        .goal-item {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .goal-title {
+            font-weight: 600;
+        }
+
+        .goal-percentage {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        /* Weekly Chart */
+        .summary-chart {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 180px;
+            padding: 20px 0;
+        }
+
+        .chart-bar-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+        }
+
+        .chart-bar {
+            width: 80%;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 8px 8px 0 0;
+            transition: height 0.5s ease;
+            margin-top: auto;
+        }
+
+        .chart-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.7);
+            margin-top: 8px;
+        }
+
+        .chart-value {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 5px;
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff6b6b;
+            color: #fff;
+            font-size: 0.7rem;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .custom-toast {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            max-width: 350px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .toast-message {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.5);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* Print Styles */
+        .print-container {
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+
+            .main-header, .nav-tabs-custom, .fab, .toast-container {
+                display: none !important;
+            }
+
+            .glass-card {
+                background: #f5f5f5 !important;
+                border: 1px solid #ddd !important;
+                color: #000 !important;
+                page-break-inside: avoid;
+            }
+
+            .print-container {
+                display: block !important;
+            }
+        }
+
+        /* Reminder Panel */
+        .reminder-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 380px;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            padding: 20px;
+            transition: right 0.3s ease;
+            z-index: 1001;
+            overflow-y: auto;
+        }
+
+        .reminder-panel.open {
+            right: 0;
+        }
+
+        .reminder-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        .reminder-overlay.open {
+            display: block;
+        }
+
+        /* Templates Section */
+        .template-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .template-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateX(5px);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .week-grid {
+                grid-template-columns: 60px repeat(7, minmax(80px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 1.3rem;
+            }
+
+            .header-actions .btn span {
+                display: none;
+            }
+
+            .nav-tabs-custom .nav-link {
+                padding: 8px 15px;
+                font-size: 0.85rem;
+            }
+
+            .nav-tabs-custom .nav-link span {
+                display: none;
+            }
+
+            .glass-card {
+                padding: 15px;
+            }
+
+            .timer-display {
+                font-size: 2.5rem;
+            }
+
+            .fab {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+            }
+
+            .reminder-panel {
+                width: 100%;
+                right: -100%;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Reminder Panel -->
+    <div class="reminder-overlay" id="reminderOverlay" onclick="closeReminderPanel()"></div>
+    <div class="reminder-panel" id="reminderPanel">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5><i class="bi bi-bell"></i> Rappels</h5>
+            <button class="btn-close btn-close-white" onclick="closeReminderPanel()"></button>
+        </div>
+        <div id="reminderList"></div>
+        <hr class="my-4" style="border-color: rgba(255,255,255,0.1);">
+        <h6 class="mb-3">Ajouter un rappel</h6>
+        <form id="reminderForm">
+            <div class="mb-3">
+                <input type="text" class="form-control" id="reminderTitle" placeholder="Titre du rappel">
+            </div>
+            <div class="mb-3">
+                <input type="datetime-local" class="form-control" id="reminderDateTime">
+            </div>
+            <button type="button" class="btn btn-primary-custom w-100" onclick="addReminder()">
+                <i class="bi bi-plus"></i> Ajouter
+            </button>
+        </form>
+    </div>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="logo"><i class="bi bi-calendar-check"></i> Mon Planning Pro</h1>
+                    <p class="current-date mb-0" id="currentDate"></p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline-custom btn-sm position-relative" onclick="openReminderPanel()">
+                        <i class="bi bi-bell"></i>
+                        <span class="notification-badge" id="reminderBadge" style="display: none;">0</span>
+                    </button>
+                    <button class="btn btn-outline-custom btn-sm" onclick="exportToPDF()">
+                        <i class="bi bi-file-pdf"></i> <span>PDF</span>
+                    </button>
+                    <button class="btn btn-outline-custom btn-sm" onclick="toggleTheme()">
+                        <i class="bi bi-moon-fill" id="themeIcon"></i>
+                    </button>
+                    <button class="btn btn-primary-custom btn-sm" data-bs-toggle="modal" data-bs-target="#addEventModal">
+                        <i class="bi bi-plus-lg"></i> <span>Ajouter</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <div class="container-fluid px-4">
+        <ul class="nav nav-tabs-custom" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#calendar" type="button">
+                    <i class="bi bi-calendar3-week"></i> <span>Semaine</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="month-tab" data-bs-toggle="tab" data-bs-target="#month" type="button">
+                    <i class="bi bi-calendar3"></i> <span>Mois</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="today-tab" data-bs-toggle="tab" data-bs-target="#today" type="button">
+                    <i class="bi bi-list-check"></i> <span>Aujourd'hui</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="stats-tab" data-bs-toggle="tab" data-bs-target="#stats" type="button">
+                    <i class="bi bi-graph-up"></i> <span>Stats</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="timer-tab" data-bs-toggle="tab" data-bs-target="#timer" type="button">
+                    <i class="bi bi-stopwatch"></i> <span>Timer</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="goals-tab" data-bs-toggle="tab" data-bs-target="#goals" type="button">
+                    <i class="bi bi-trophy"></i> <span>Objectifs</span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="templates-tab" data-bs-toggle="tab" data-bs-target="#templates" type="button">
+                    <i class="bi bi-file-earmark-text"></i> <span>Modèles</span>
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="mainTabsContent">
+            
+            <!-- Week Calendar Tab -->
+            <div class="tab-pane fade show active" id="calendar" role="tabpanel">
+                <div class="category-legend" id="categoryLegend"></div>
+                
+                <div class="glass-card" id="weekCalendarCard">
+                    <div class="calendar-header">
+                        <button class="calendar-nav-btn" onclick="changeWeek(-1)">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <h5 class="mb-0" id="weekTitle">Semaine du 1 Janvier</h5>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-custom btn-sm" onclick="goToToday()">
+                                Aujourd'hui
+                            </button>
+                            <button class="calendar-nav-btn" onclick="changeWeek(1)">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="week-container">
+                        <div class="week-grid" id="weekGrid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Month Calendar Tab -->
+            <div class="tab-pane fade" id="month" role="tabpanel">
+                <div class="glass-card" id="monthCalendarCard">
+                    <div class="calendar-header">
+                        <button class="calendar-nav-btn" onclick="changeMonth(-1)">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <h5 class="mb-0" id="monthTitle">Janvier 2024</h5>
+                        <button class="calendar-nav-btn" onclick="changeMonth(1)">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="month-grid" id="monthGrid"></div>
+                </div>
+            </div>
+
+            <!-- Today Tab -->
+            <div class="tab-pane fade" id="today" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <div class="glass-card">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="mb-0"><i class="bi bi-calendar-day"></i> Tâches du jour</h5>
+                                <div class="d-flex gap-2">
+                                    <select class="form-select form-select-sm" id="filterCategory" onchange="renderTodayTasks()" style="width: auto;">
+                                        <option value="all">Toutes</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="todayTasks"></div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h5 class="mb-3"><i class="bi bi-clock-history"></i> Prochains événements</h5>
+                            <div id="upcomingEvents"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="quote-card mb-3">
+                            <div class="quote-text" id="quoteText"></div>
+                            <div class="quote-author" id="quoteAuthor"></div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h6 class="mb-3">Progression du jour</h6>
+                            <div class="text-center mb-3">
+                                <div class="stat-number" id="progressPercent">0%</div>
+                                <div class="stat-label">complété</div>
+                            </div>
+                            <div class="progress-custom mb-3">
+                                <div class="progress-bar-custom" id="progressBar" style="width: 0%; background: linear-gradient(45deg, #667eea, #764ba2);"></div>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span id="completedCount">0 faites</span>
+                                <span id="remainingCount">0 restantes</span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h6 class="mb-3"><i class="bi bi-lightbulb text-warning"></i> Conseil</h6>
+                            <p class="mb-0" id="tipText"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div class="tab-pane fade" id="stats" role="tabpanel">
+                <div class="row mb-4">
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon">📚</div>
+                            <div class="stat-number" id="statRevision">0h</div>
+                            <div class="stat-label">Révisions</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon">🏃</div>
+                            <div class="stat-number" id="statSport">0h</div>
+                            <div class="stat-label">Sport</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon">📖</div>
+                            <div class="stat-number" id="statCoran">0h</div>
+                            <div class="stat-label">Coran</div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon">💼</div>
+                            <div class="stat-number" id="statProjet">0h</div>
+                            <div class="stat-label">Projets</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-8 mb-3">
+                        <div class="glass-card">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="mb-0">Activité hebdomadaire</h5>
+                                <select class="form-select form-select-sm" id="chartWeekSelect" onchange="renderStats()" style="width: auto;">
+                                    <option value="current">Cette semaine</option>
+                                    <option value="last">Semaine dernière</option>
+                                </select>
+                            </div>
+                            <div class="summary-chart" id="weeklyChart"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 mb-3">
+                        <div class="glass-card">
+                            <h5 class="mb-4">Répartition</h5>
+                            <div id="categoryStats"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 mb-3">
+                        <div class="glass-card">
+                            <h5 class="mb-3">Statistiques globales</h5>
+                            <div class="row text-center">
+                                <div class="col-4">
+                                    <div class="stat-number" id="totalEvents">0</div>
+                                    <div class="stat-label">Événements</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="stat-number" id="totalHours">0h</div>
+                                    <div class="stat-label">Heures</div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="stat-number" id="completionRate">0%</div>
+                                    <div class="stat-label">Complétion</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 mb-3">
+                        <div class="glass-card">
+                            <h5 class="mb-3">Top catégories</h5>
+                            <div id="topCategories"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timer Tab -->
+            <div class="tab-pane fade" id="timer" role="tabpanel">
+                <div class="row justify-content-center">
+                    <div class="col-lg-5 mb-3">
+                        <div class="glass-card text-center">
+                            <h5 class="mb-4"><i class="bi bi-stopwatch"></i> Pomodoro Timer</h5>
+                            
+                            <div class="mb-4">
+                                <select class="form-select" id="timerCategory">
+                                    <option value="revision">📚 Révision</option>
+                                    <option value="coran">📖 Coran</option>
+                                    <option value="projet">💼 Projet</option>
+                                    <option value="cours">🎓 Cours</option>
+                                    <option value="travail">💻 Travail</option>
+                                </select>
+                            </div>
+
+                            <div class="timer-display" id="timerDisplay">25:00</div>
+                            
+                            <div class="timer-controls">
+                                <button class="timer-btn start" id="startBtn" onclick="startTimer()">
+                                    <i class="bi bi-play-fill"></i>
+                                </button>
+                                <button class="timer-btn pause" id="pauseBtn" onclick="pauseTimer()" style="display: none;">
+                                    <i class="bi bi-pause-fill"></i>
+                                </button>
+                                <button class="timer-btn reset" onclick="resetTimer()">
+                                    <i class="bi bi-arrow-clockwise"></i>
+                                </button>
+                            </div>
+
+                            <div class="row mt-4 g-2">
+                                <div class="col-3">
+                                    <button class="btn btn-outline-light btn-sm w-100" onclick="setTimer(15)">15m</button>
+                                </div>
+                                <div class="col-3">
+                                    <button class="btn btn-outline-light btn-sm w-100" onclick="setTimer(25)">25m</button>
+                                </div>
+                                <div class="col-3">
+                                    <button class="btn btn-outline-light btn-sm w-100" onclick="setTimer(45)">45m</button>
+                                </div>
+                                <div class="col-3">
+                                    <button class="btn btn-outline-light btn-sm w-100" onclick="setTimer(60)">60m</button>
+                                </div>
+                            </div>
+
+                            <div class="mt-4">
+                                <label class="form-label">Timer personnalisé (minutes)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="customMinutes" min="1" max="180" placeholder="Minutes">
+                                    <button class="btn btn-primary-custom" onclick="setCustomTimer()">OK</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 mb-3">
+                        <div class="glass-card">
+                            <h5 class="mb-3">Sessions aujourd'hui</h5>
+                            <div id="timerSessions"></div>
+                            <hr style="border-color: rgba(255,255,255,0.1);">
+                            <div class="d-flex justify-content-between">
+                                <span>Total aujourd'hui:</span>
+                                <strong id="totalSessionTime">0 min</strong>
+                            </div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h5 class="mb-3">Mode Focus</h5>
+                            <p class="text-muted small">Active le mode focus pour bloquer les distractions pendant ta session.</p>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="focusMode">
+                                <label class="form-check-label" for="focusMode">Mode Focus</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Tab -->
+            <div class="tab-pane fade" id="goals" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-7 mb-3">
+                        <div class="glass-card">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="mb-0"><i class="bi bi-trophy"></i> Mes Objectifs</h5>
+                                <button class="btn btn-primary-custom btn-sm" data-bs-toggle="modal" data-bs-target="#addGoalModal">
+                                    <i class="bi bi-plus"></i> Nouveau
+                                </button>
+                            </div>
+                            <div id="goalsList"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 mb-3">
+                        <div class="glass-card text-center">
+                            <h5 class="mb-3"><i class="bi bi-fire text-danger"></i> Streak</h5>
+                            <div class="stat-number pulse" style="font-size: 3.5rem;" id="streakCount">0</div>
+                            <div class="stat-label">jours consécutifs</div>
+                            <div class="mt-3">
+                                <small class="text-muted">Meilleur: <span id="bestStreak">0</span> jours</small>
+                            </div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h6 class="mb-3">Badges obtenus</h6>
+                            <div id="badgesList" class="d-flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h6 class="mb-3">Habitudes quotidiennes</h6>
+                            <div id="habitsChecklist"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Templates Tab -->
+            <div class="tab-pane fade" id="templates" role="tabpanel">
+                <div class="row">
+                    <div class="col-lg-6 mb-3">
+                        <div class="glass-card">
+                            <h5 class="mb-4"><i class="bi bi-file-earmark-text"></i> Modèles de planning</h5>
+                            <p class="text-muted small mb-4">Applique un modèle prédéfini pour remplir rapidement ta semaine.</p>
+                            
+                            <div class="template-card" onclick="applyTemplate('etudiant')">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span style="font-size: 2rem;">🎓</span>
+                                    <div>
+                                        <strong>Étudiant</strong>
+                                        <p class="mb-0 small text-muted">Cours, révisions, et temps libre équilibré</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="template-card" onclick="applyTemplate('musulman')">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span style="font-size: 2rem;">🕌</span>
+                                    <div>
+                                        <strong>Journée du Musulman</strong>
+                                        <p class="mb-0 small text-muted">Prières, Coran, et activités quotidiennes</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="template-card" onclick="applyTemplate('productif')">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span style="font-size: 2rem;">🚀</span>
+                                    <div>
+                                        <strong>Ultra Productif</strong>
+                                        <p class="mb-0 small text-muted">Focus maximum sur le travail et les projets</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="template-card" onclick="applyTemplate('equilibre')">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span style="font-size: 2rem;">⚖️</span>
+                                    <div>
+                                        <strong>Vie équilibrée</strong>
+                                        <p class="mb-0 small text-muted">Travail, sport, repos et loisirs</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 mb-3">
+                        <div class="glass-card">
+                            <h5 class="mb-4"><i class="bi bi-gear"></i> Gestion des données</h5>
+                            
+                            <div class="mb-4">
+                                <h6>Exporter</h6>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <button class="btn btn-outline-custom" onclick="exportToPDF()">
+                                        <i class="bi bi-file-pdf"></i> PDF
+                                    </button>
+                                    <button class="btn btn-outline-custom" onclick="exportToJSON()">
+                                        <i class="bi bi-file-code"></i> JSON
+                                    </button>
+                                    <button class="btn btn-outline-custom" onclick="exportToCSV()">
+                                        <i class="bi bi-file-excel"></i> CSV
+                                    </button>
+                                    <button class="btn btn-outline-custom" onclick="printCalendar()">
+                                        <i class="bi bi-printer"></i> Imprimer
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <h6>Importer</h6>
+                                <input type="file" class="form-control" id="importFile" accept=".json" onchange="importData()">
+                            </div>
+
+                            <div class="mb-4">
+                                <h6>Réinitialiser</h6>
+                                <button class="btn btn-danger" onclick="clearAllData()">
+                                    <i class="bi bi-trash"></i> Supprimer toutes les données
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-card">
+                            <h5 class="mb-4"><i class="bi bi-bell"></i> Notifications</h5>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" id="enableNotifications" onchange="toggleNotifications()">
+                                <label class="form-check-label" for="enableNotifications">Activer les notifications</label>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Rappel avant l'événement</label>
+                                <select class="form-select" id="reminderTime">
+                                    <option value="5">5 minutes</option>
+                                    <option value="10">10 minutes</option>
+                                    <option value="15" selected>15 minutes</option>
+                                    <option value="30">30 minutes</option>
+                                    <option value="60">1 heure</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary-custom w-100" onclick="testNotification()">
+                                <i class="bi bi-bell"></i> Tester la notification
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" data-bs-toggle="modal" data-bs-target="#addEventModal">
+        <i class="bi bi-plus-lg"></i>
+    </button>
+
+    <!-- Add Event Modal -->
+    <div class="modal fade" id="addEventModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Nouvel événement</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="eventForm">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label class="form-label">Titre *</label>
+                                <input type="text" class="form-control" id="eventTitle" placeholder="Ex: Révision Mathématiques" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Catégorie *</label>
+                                <select class="form-select" id="eventCategory">
+                                    <option value="revision">📚 Révision</option>
+                                    <option value="sport">🏃 Sport</option>
+                                    <option value="repos">😴 Repos</option>
+                                    <option value="cours">🎓 Cours</option>
+                                    <option value="projet">💼 Projet</option>
+                                    <option value="visite">🚗 Visite</option>
+                                    <option value="coran">📖 Coran</option>
+                                    <option value="repas">🍽️ Repas</option>
+                                    <option value="travail">💻 Travail</option>
+                                    <option value="loisir">🎮 Loisir</option>
+                                    <option value="priere">🕌 Prière</option>
+                                    <option value="personnel">👤 Personnel</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Date *</label>
+                                <input type="date" class="form-control" id="eventDate" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Heure début *</label>
+                                <input type="time" class="form-control" id="eventStartTime" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Heure fin *</label>
+                                <input type="time" class="form-control" id="eventEndTime" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="eventDescription" rows="2" placeholder="Notes ou détails..."></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Lieu</label>
+                                <input type="text" class="form-control" id="eventLocation" placeholder="Ex: Bibliothèque">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Priorité</label>
+                                <select class="form-select" id="eventPriority">
+                                    <option value="low">🟢 Basse</option>
+                                    <option value="medium" selected>🟡 Moyenne</option>
+                                    <option value="high">🔴 Haute</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    <input type="checkbox" class="form-check-input" id="eventRecurring">
+                                    <label class="form-check-label" for="eventRecurring">Répéter chaque semaine</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mb-3">
+                                    <input type="checkbox" class="form-check-input" id="eventReminder" checked>
+                                    <label class="form-check-label" for="eventReminder">Activer le rappel</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="saveEvent()">
+                        <i class="bi bi-check-lg"></i> Enregistrer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Goal Modal -->
+    <div class="modal fade" id="addGoalModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-trophy"></i> Nouvel Objectif</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="goalForm">
+                        <div class="mb-3">
+                            <label class="form-label">Objectif *</label>
+                            <input type="text" class="form-control" id="goalTitle" placeholder="Ex: Mémoriser sourate Al-Baqara" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Catégorie</label>
+                            <select class="form-select" id="goalCategory">
+                                <option value="revision">📚 Révision</option>
+                                <option value="sport">🏃 Sport</option>
+                                <option value="coran">📖 Coran</option>
+                                <option value="projet">💼 Projet</option>
+                                <option value="personnel">👤 Personnel</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Cible</label>
+                                <input type="number" class="form-control" id="goalTarget" placeholder="Ex: 10" required>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Unité</label>
+                                <input type="text" class="form-control" id="goalUnit" placeholder="Ex: pages, heures">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Date limite</label>
+                            <input type="date" class="form-control" id="goalDeadline" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="saveGoal()">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Detail Modal -->
+    <div class="modal fade" id="eventDetailModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailTitle">Détail</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detailBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-custom" onclick="editEvent()">
+                        <i class="bi bi-pencil"></i> Modifier
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="deleteEvent()">
+                        <i class="bi bi-trash"></i> Supprimer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Event Modal -->
+    <div class="modal fade" id="editEventModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-pencil"></i> Modifier l'événement</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editEventForm">
+                        <input type="hidden" id="editEventId">
+                        <div class="mb-3">
+                            <label class="form-label">Titre</label>
+                            <input type="text" class="form-control" id="editEventTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Catégorie</label>
+                            <select class="form-select" id="editEventCategory"></select>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Date</label>
+                                <input type="date" class="form-control" id="editEventDate" required>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Heure début</label>
+                                <input type="time" class="form-control" id="editEventStartTime" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Heure fin</label>
+                                <input type="time" class="form-control" id="editEventEndTime" required>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label">Priorité</label>
+                                <select class="form-select" id="editEventPriority">
+                                    <option value="low">🟢 Basse</option>
+                                    <option value="medium">🟡 Moyenne</option>
+                                    <option value="high">🔴 Haute</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="editEventDescription" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary-custom" onclick="updateEvent()">Mettre à jour</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== CONFIGURATION ====================
+        const categories = {
+            revision: { name: 'Révision', icon: '📚', color: '#667eea' },
+            sport: { name: 'Sport', icon: '🏃', color: '#f093fb' },
+            repos: { name: 'Repos', icon: '😴', color: '#4facfe' },
+            cours: { name: 'Cours', icon: '🎓', color: '#43e97b' },
+            projet: { name: 'Projet', icon: '💼', color: '#fa709a' },
+            visite: { name: 'Visite', icon: '🚗', color: '#a8edea' },
+            coran: { name: 'Coran', icon: '📖', color: '#ffecd2' },
+            repas: { name: 'Repas', icon: '🍽️', color: '#fccb90' },
+            travail: { name: 'Travail', icon: '💻', color: '#ff6b6b' },
+            loisir: { name: 'Loisir', icon: '🎮', color: '#c3cfe2' },
+            priere: { name: 'Prière', icon: '🕌', color: '#b8c6db' },
+            personnel: { name: 'Personnel', icon: '👤', color: '#64b5f6' }
+        };
+
+        const days = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+        const fullDays = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+        const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+
+        // Time slots from 6h to 5h (next day)
+        const timeSlots = [];
+        for (let h = 6; h <= 23; h++) {
+            timeSlots.push(`${h.toString().padStart(2, '0')}:00`);
+        }
+        for (let h = 0; h <= 5; h++) {
+            timeSlots.push(`${h.toString().padStart(2, '0')}:00`);
+        }
+
+        const quotes = [
+            { text: "La discipline est le pont entre les objectifs et les accomplissements.", author: "Jim Rohn" },
+            { text: "Le succès n'est pas final, l'échec n'est pas fatal : c'est le courage de continuer qui compte.", author: "Winston Churchill" },
+            { text: "Chaque expert était autrefois un débutant.", author: "Helen Hayes" },
+            { text: "La meilleure façon de prédire l'avenir est de le créer.", author: "Peter Drucker" },
+            { text: "Celui qui ne remercie pas les gens ne remercie pas Allah.", author: "Hadith" },
+            { text: "Cherchez la science du berceau jusqu'à la tombe.", author: "Hadith" },
+            { text: "La patience est la clé du soulagement.", author: "Proverbe arabe" },
+            { text: "Le temps est comme une épée, si tu ne le coupes pas, il te coupe.", author: "Proverbe arabe" }
+        ];
+
+        const tips = [
+            "Commence par la tâche la plus difficile le matin quand ton énergie est au maximum.",
+            "Utilise la technique Pomodoro : 25 min de travail, 5 min de pause.",
+            "Bois suffisamment d'eau pour maintenir ta concentration.",
+            "Révise ce que tu as appris avant de dormir pour mieux mémoriser.",
+            "Fais une prière de consultation (Istikhara) avant les décisions importantes.",
+            "Commence ta journée avec le dhikr pour une bénédiction dans ton temps.",
+            "Prends des pauses régulières pour éviter l'épuisement.",
+            "Planifie ta journée la veille pour un meilleur démarrage."
+        ];
+
+        const defaultHabits = [
+            { id: 'fajr', name: 'Prière Fajr', icon: '🕌' },
+            { id: 'coran_daily', name: 'Lecture Coran', icon: '📖' },
+            { id: 'sport_daily', name: 'Exercice physique', icon: '🏃' },
+            { id: 'revision_daily', name: 'Révision', icon: '📚' }
+        ];
+
+        // ==================== STATE ====================
+        let events = JSON.parse(localStorage.getItem('plannerEvents')) || [];
+        let goals = JSON.parse(localStorage.getItem('plannerGoals')) || [];
+        let reminders = JSON.parse(localStorage.getItem('plannerReminders')) || [];
+        let timerSessions = JSON.parse(localStorage.getItem('timerSessions')) || [];
+        let habits = JSON.parse(localStorage.getItem('habits')) || {};
+        let currentWeekStart = getWeekStart(new Date());
+        let currentMonth = new Date();
+        let currentEventId = null;
+        let timerInterval = null;
+        let timerSeconds = 25 * 60;
+        let timerRunning = false;
+        let timerStartMinutes = 25;
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+
+        function initApp() {
+            updateCurrentDate();
+            renderCategoryLegend();
+            populateCategoryFilters();
+            renderWeekCalendar();
+            renderMonthCalendar();
+            renderTodayTasks();
+            renderUpcomingEvents();
+            renderStats();
+            renderGoals();
+            renderTimerSessions();
+            renderHabits();
+            renderBadges();
+            setRandomQuote();
+            setRandomTip();
+            updateStreak();
+            checkReminders();
+            
+            // Set default date
+            document.getElementById('eventDate').valueAsDate = new Date();
+            
+            // Check notification permission
+            if (localStorage.getItem('notificationsEnabled') === 'true') {
+                document.getElementById('enableNotifications').checked = true;
+            }
+
+            // Start reminder checker
+            setInterval(checkReminders, 60000);
+        }
+
+        // ==================== DATE UTILITIES ====================
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('fr-FR', options);
+        }
+
+        function getWeekStart(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const diff = d.getDate() - day;
+            return new Date(d.setDate(diff));
+        }
+
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function formatDateTime(date) {
+            return date.toLocaleString('fr-FR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // ==================== CATEGORY LEGEND ====================
+        function renderCategoryLegend() {
+            const container = document.getElementById('categoryLegend');
+            container.innerHTML = Object.entries(categories).map(([key, cat]) => `
+                <div class="legend-item" onclick="filterByCategory('${key}')">
+                    <div class="legend-color" style="background: ${cat.color}"></div>
+                    <span>${cat.icon} ${cat.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function populateCategoryFilters() {
+            const filter = document.getElementById('filterCategory');
+            filter.innerHTML = '<option value="all">Toutes les catégories</option>' +
+                Object.entries(categories).map(([key, cat]) => 
+                    `<option value="${key}">${cat.icon} ${cat.name}</option>`
+                ).join('');
+        }
+
+        // ==================== WEEK CALENDAR ====================
+        function renderWeekCalendar() {
+            const grid = document.getElementById('weekGrid');
+            const weekTitle = document.getElementById('weekTitle');
+            
+            const weekEnd = new Date(currentWeekStart);
+            weekEnd.setDate(weekEnd.getDate() + 6);
+            weekTitle.textContent = `${currentWeekStart.getDate()} - ${weekEnd.getDate()} ${months[weekEnd.getMonth()]} ${weekEnd.getFullYear()}`;
+
+            let html = '<div class="time-slot"></div>';
+            
+            // Day headers
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(currentWeekStart);
+                date.setDate(date.getDate() + i);
+                const isToday = formatDate(date) === formatDate(new Date());
+                html += `
+                    <div class="day-header ${isToday ? 'today' : ''}">
+                        ${days[i]}<br><small>${date.getDate()}</small>
+                    </div>
+                `;
+            }
+
+            // Time slots and cells
+            timeSlots.forEach((time, idx) => {
+                const hour = parseInt(time.split(':')[0]);
+                const isNight = hour >= 0 && hour <= 5;
+                
+                html += `<div class="time-slot ${isNight ? 'night' : ''}">${time}</div>`;
+                
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(currentWeekStart);
+                    date.setDate(date.getDate() + i);
+                    
+                    // For night hours (0-5), show on the next day's column
+                    let eventDate = formatDate(date);
+                    if (isNight && i > 0) {
+                        // Events at 0h-5h belong to the previous day's night
+                    }
+                    
+                    const cellEvents = events.filter(e => {
+                        const eventHour = parseInt(e.startTime.split(':')[0]);
+                        return e.date === eventDate && eventHour === hour;
+                    });
+
+                    let eventsHtml = cellEvents.map(e => {
+                        const cat = categories[e.category] || categories.personnel;
+                        return `
+                            <div class="event-item ${e.category}" onclick="showEventDetail('${e.id}'); event.stopPropagation();">
+                                ${cat.icon} ${e.title}
+                            </div>
+                        `;
+                    }).join('');
+
+                    html += `
+                        <div class="calendar-cell ${isNight ? 'night' : ''}" 
+                             onclick="quickAddEvent('${eventDate}', '${time}')">
+                            ${eventsHtml}
+                        </div>
+                    `;
+                }
+            });
+
+            grid.innerHTML = html;
+        }
+
+        function changeWeek(direction) {
+            currentWeekStart.setDate(currentWeekStart.getDate() + (direction * 7));
+            renderWeekCalendar();
+        }
+
+        function goToToday() {
+            currentWeekStart = getWeekStart(new Date());
+            renderWeekCalendar();
+        }
+
+        function quickAddEvent(date, time) {
+            document.getElementById('eventDate').value = date;
+            document.getElementById('eventStartTime').value = time;
+            
+            let endHour = parseInt(time.split(':')[0]) + 1;
+            if (endHour >= 24) endHour -= 24;
+            document.getElementById('eventEndTime').value = `${endHour.toString().padStart(2, '0')}:00`;
+            
+            new bootstrap.Modal(document.getElementById('addEventModal')).show();
+        }
+
+        // ==================== MONTH CALENDAR ====================
+        function renderMonthCalendar() {
+            const grid = document.getElementById('monthGrid');
+            const title = document.getElementById('monthTitle');
+            
+            title.textContent = `${months[currentMonth.getMonth()]} ${currentMonth.getFullYear()}`;
+
+            let html = days.map(d => `<div class="month-day-header">${d}</div>`).join('');
+
+            const firstDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
+            const lastDay = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 0);
+            const startDay = firstDay.getDay();
+            const totalDays = lastDay.getDate();
+
+            // Previous month days
+            const prevMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 0);
+            for (let i = startDay - 1; i >= 0; i--) {
+                const day = prevMonth.getDate() - i;
+                html += `<div class="month-day other-month"><div class="month-day-number">${day}</div></div>`;
+            }
+
+            // Current month days
+            for (let day = 1; day <= totalDays; day++) {
+                const date = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), day);
+                const dateStr = formatDate(date);
+                const isToday = dateStr === formatDate(new Date());
+                const dayEvents = events.filter(e => e.date === dateStr).slice(0, 3);
+
+                const eventsHtml = dayEvents.map(e => {
+                    const cat = categories[e.category] || categories.personnel;
+                    return `<div class="month-event" style="background: ${cat.color}; color: ${['visite','coran','repas','priere'].includes(e.category) ? '#333' : '#fff'}">${cat.icon} ${e.title}</div>`;
+                }).join('');
+
+                const moreCount = events.filter(e => e.date === dateStr).length - 3;
+                const moreHtml = moreCount > 0 ? `<div class="month-event" style="background: rgba(255,255,255,0.2);">+${moreCount} autres</div>` : '';
+
+                html += `
+                    <div class="month-day ${isToday ? 'today' : ''}" onclick="goToDate('${dateStr}')">
+                        <div class="month-day-number">${day}</div>
+                        ${eventsHtml}
+                        ${moreHtml}
+                    </div>
+                `;
+            }
+
+            // Next month days
+            const remainingCells = 42 - (startDay + totalDays);
+            for (let day = 1; day <= remainingCells; day++) {
+                html += `<div class="month-day other-month"><div class="month-day-number">${day}</div></div>`;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        function changeMonth(direction) {
+            currentMonth.setMonth(currentMonth.getMonth() + direction);
+            renderMonthCalendar();
+        }
+
+        function goToDate(dateStr) {
+            const date = new Date(dateStr);
+            currentWeekStart = getWeekStart(date);
+            renderWeekCalendar();
+            
+            // Switch to week tab
+            const weekTab = document.querySelector('#calendar-tab');
+            bootstrap.Tab.getOrCreateInstance(weekTab).show();
+        }
+
+        // ==================== EVENT MANAGEMENT ====================
+        function saveEvent() {
+            const title = document.getElementById('eventTitle').value.trim();
+            const category = document.getElementById('eventCategory').value;
+            const date = document.getElementById('eventDate').value;
+            const startTime = document.getElementById('eventStartTime').value;
+            const endTime = document.getElementById('eventEndTime').value;
+            const description = document.getElementById('eventDescription').value;
+            const location = document.getElementById('eventLocation').value;
+            const priority = document.getElementById('eventPriority').value;
+            const recurring = document.getElementById('eventRecurring').checked;
+            const reminder = document.getElementById('eventReminder').checked;
+
+            if (!title || !date || !startTime || !endTime) {
+                showToast('error', 'Erreur', 'Veuillez remplir tous les champs obligatoires');
+                return;
+            }
+
+            const event = {
+                id: Date.now().toString(),
+                title,
+                category,
+                date,
+                startTime,
+                endTime,
+                description,
+                location,
+                priority,
+                recurring,
+                reminder,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            events.push(event);
+            
+            // If recurring, add for next 4 weeks
+            if (recurring) {
+                for (let i = 1; i <= 4; i++) {
+                    const nextDate = new Date(date);
+                    nextDate.setDate(nextDate.getDate() + (7 * i));
+                    events.push({
+                        ...event,
+                        id: Date.now().toString() + i,
+                        date: formatDate(nextDate)
+                    });
+                }
+            }
+
+            // Add reminder if enabled
+            if (reminder) {
+                const reminderTime = parseInt(document.getElementById('reminderTime')?.value || 15);
+                const eventDateTime = new Date(`${date}T${startTime}`);
+                eventDateTime.setMinutes(eventDateTime.getMinutes() - reminderTime);
+                
+                reminders.push({
+                    id: Date.now().toString(),
+                    eventId: event.id,
+                    title: `Rappel: ${title}`,
+                    dateTime: eventDateTime.toISOString(),
+                    triggered: false
+                });
+                localStorage.setItem('plannerReminders', JSON.stringify(reminders));
+            }
+
+            saveEvents();
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventDate').valueAsDate = new Date();
+            document.getElementById('eventReminder').checked = true;
+            
+            bootstrap.Modal.getInstance(document.getElementById('addEventModal')).hide();
+            
+            refreshAllViews();
+            showToast('success', 'Succès', 'Événement ajouté avec succès!');
+        }
+
+        function showEventDetail(eventId) {
+            currentEventId = eventId;
+            const evt = events.find(e => e.id === eventId);
+            
+            if (!evt) return;
+
+            const cat = categories[evt.category] || categories.personnel;
+            const priorityIcons = { low: '🟢', medium: '🟡', high: '🔴' };
+            
+            document.getElementById('detailTitle').innerHTML = `${cat.icon} ${evt.title}`;
+            document.getElementById('detailBody').innerHTML = `
+                <div class="task-item mb-3">
+                    <div class="task-checkbox ${evt.completed ? 'completed' : ''}" onclick="toggleTaskFromDetail()">
+                        ${evt.completed ? '<i class="bi bi-check text-white"></i>' : ''}
+                    </div>
+                    <span>${evt.completed ? 'Complété' : 'Non complété'}</span>
+                </div>
+                <p><i class="bi bi-tag"></i> <strong>Catégorie:</strong> ${cat.name}</p>
+                <p><i class="bi bi-calendar3"></i> <strong>Date:</strong> ${new Date(evt.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                <p><i class="bi bi-clock"></i> <strong>Horaire:</strong> ${evt.startTime} - ${evt.endTime}</p>
+                <p><i class="bi bi-flag"></i> <strong>Priorité:</strong> ${priorityIcons[evt.priority]} ${evt.priority === 'high' ? 'Haute' : evt.priority === 'medium' ? 'Moyenne' : 'Basse'}</p>
+                ${evt.location ? `<p><i class="bi bi-geo-alt"></i> <strong>Lieu:</strong> ${evt.location}</p>` : ''}
+                ${evt.description ? `<p><i class="bi bi-text-left"></i> <strong>Description:</strong> ${evt.description}</p>` : ''}
+                ${evt.recurring ? '<span class="badge bg-info">🔄 Récurrent</span>' : ''}
+            `;
+
+            new bootstrap.Modal(document.getElementById('eventDetailModal')).show();
+        }
+
+        function toggleTaskFromDetail() {
+            if (!currentEventId) return;
+            const evt = events.find(e => e.id === currentEventId);
+            if (evt) {
+                evt.completed = !evt.completed;
+                saveEvents();
+                showEventDetail(currentEventId);
+                refreshAllViews();
+            }
+        }
+
+        function editEvent() {
+            const evt = events.find(e => e.id === currentEventId);
+            if (!evt) return;
+
+            bootstrap.Modal.getInstance(document.getElementById('eventDetailModal')).hide();
+
+            document.getElementById('editEventId').value = evt.id;
+            document.getElementById('editEventTitle').value = evt.title;
+            document.getElementById('editEventDate').value = evt.date;
+            document.getElementById('editEventStartTime').value = evt.startTime;
+            document.getElementById('editEventEndTime').value = evt.endTime;
+            document.getElementById('editEventDescription').value = evt.description || '';
+            document.getElementById('editEventPriority').value = evt.priority || 'medium';
+
+            // Populate category select
+            const catSelect = document.getElementById('editEventCategory');
+            catSelect.innerHTML = Object.entries(categories).map(([key, cat]) => 
+                `<option value="${key}" ${key === evt.category ? 'selected' : ''}>${cat.icon} ${cat.name}</option>`
+            ).join('');
+
+            new bootstrap.Modal(document.getElementById('editEventModal')).show();
+        }
+
+        function updateEvent() {
+            const id = document.getElementById('editEventId').value;
+            const idx = events.findIndex(e => e.id === id);
+            
+            if (idx === -1) return;
+
+            events[idx] = {
+                ...events[idx],
+                title: document.getElementById('editEventTitle').value,
+                category: document.getElementById('editEventCategory').value,
+                date: document.getElementById('editEventDate').value,
+                startTime: document.getElementById('editEventStartTime').value,
+                endTime: document.getElementById('editEventEndTime').value,
+                description: document.getElementById('editEventDescription').value,
+                priority: document.getElementById('editEventPriority').value
+            };
+
+            saveEvents();
+            bootstrap.Modal.getInstance(document.getElementById('editEventModal')).hide();
+            refreshAllViews();
+            showToast('success', 'Succès', 'Événement mis à jour!');
+        }
+
+        function deleteEvent() {
+            if (!currentEventId) return;
+            
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet événement?')) {
+                events = events.filter(e => e.id !== currentEventId);
+                reminders = reminders.filter(r => r.eventId !== currentEventId);
+                
+                saveEvents();
+                localStorage.setItem('plannerReminders', JSON.stringify(reminders));
+                
+                bootstrap.Modal.getInstance(document.getElementById('eventDetailModal')).hide();
+                refreshAllViews();
+                showToast('info', 'Supprimé', 'Événement supprimé');
+            }
+        }
+
+        function saveEvents() {
+            localStorage.setItem('plannerEvents', JSON.stringify(events));
+        }
+
+        // ==================== TODAY TASKS ====================
+        function renderTodayTasks() {
+            const container = document.getElementById('todayTasks');
+            const today = formatDate(new Date());
+            const filterCat = document.getElementById('filterCategory').value;
+            
+            let todayEvents = events.filter(e => e.date === today);
+            if (filterCat !== 'all') {
+                todayEvents = todayEvents.filter(e => e.category === filterCat);
+            }
+            todayEvents.sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+            if (todayEvents.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="bi bi-calendar-check fs-1 text-muted"></i>
+                        <p class="text-muted mt-3">Aucune tâche pour aujourd'hui</p>
+                        <button class="btn btn-primary-custom btn-sm" data-bs-toggle="modal" data-bs-target="#addEventModal">
+                            <i class="bi bi-plus"></i> Ajouter une tâche
+                        </button>
+                    </div>
+                `;
+                updateProgress(0, 0);
+                return;
+            }
+
+            container.innerHTML = todayEvents.map(evt => {
+                const cat = categories[evt.category] || categories.personnel;
+                const priorityColors = { high: '#ff6b6b', medium: '#feca57', low: '#43e97b' };
+                return `
+                    <div class="task-item" style="border-left: 3px solid ${priorityColors[evt.priority || 'medium']}">
+                        <div class="task-checkbox ${evt.completed ? 'completed' : ''}" onclick="toggleTask('${evt.id}')">
+                            ${evt.completed ? '<i class="bi bi-check text-white"></i>' : ''}
+                        </div>
+                        <div class="task-info">
+                            <div class="task-title ${evt.completed ? 'completed' : ''}">${evt.title}</div>
+                            <div class="task-time">
+                                <i class="bi bi-clock"></i> ${evt.startTime} - ${evt.endTime}
+                                ${evt.location ? `<span class="ms-2"><i class="bi bi-geo-alt"></i> ${evt.location}</span>` : ''}
+                            </div>
+                        </div>
+                        <span class="task-category" style="background: ${cat.color}; color: ${['visite','coran','repas','priere'].includes(evt.category) ? '#333' : '#fff'}">
+                            ${cat.icon}
+                        </span>
+                        <div class="task-actions">
+                            <button class="task-action-btn" onclick="showEventDetail('${evt.id}')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="task-action-btn delete" onclick="deleteTaskDirect('${evt.id}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const completed = todayEvents.filter(e => e.completed).length;
+            const total = todayEvents.length;
+            updateProgress(completed, total);
+        }
+
+        function toggleTask(eventId) {
+            const evt = events.find(e => e.id === eventId);
+            if (evt) {
+                evt.completed = !evt.completed;
+                saveEvents();
+                renderTodayTasks();
+                updateStreak();
+            }
+        }
+
+        function deleteTaskDirect(eventId) {
+            if (confirm('Supprimer cette tâche?')) {
+                events = events.filter(e => e.id !== eventId);
+                saveEvents();
+                refreshAllViews();
+            }
+        }
+
+        function updateProgress(completed, total) {
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('progressPercent').textContent = `${percentage}%`;
+            document.getElementById('progressBar').style.width = `${percentage}%`;
+            document.getElementById('completedCount').textContent = `${completed} faites`;
+            document.getElementById('remainingCount').textContent = `${total - completed} restantes`;
+        }
+
+        function renderUpcomingEvents() {
+            const container = document.getElementById('upcomingEvents');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            const upcoming = events
+                .filter(e => new Date(e.date) > today)
+                .sort((a, b) => new Date(a.date) - new Date(b.date))
+                .slice(0, 5);
+
+            if (upcoming.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">Aucun événement à venir</p>';
+                return;
+            }
+
+            container.innerHTML = upcoming.map(evt => {
+                const cat = categories[evt.category] || categories.personnel;
+                const date = new Date(evt.date);
+                const diffDays = Math.ceil((date - today) / (1000 * 60 * 60 * 24));
+                const dateLabel = diffDays === 1 ? 'Demain' : diffDays <= 7 ? `Dans ${diffDays} jours` : date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+                
+                return `
+                    <div class="task-item" onclick="showEventDetail('${evt.id}')">
+                        <span style="font-size: 1.5rem;">${cat.icon}</span>
+                        <div class="task-info">
+                            <div class="task-title">${evt.title}</div>
+                            <div class="task-time">${dateLabel} à ${evt.startTime}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== STATISTICS ====================
+        function renderStats() {
+            const weekSelect = document.getElementById('chartWeekSelect').value;
+            let weekStart = getWeekStart(new Date());
+            if (weekSelect === 'last') {
+                weekStart.setDate(weekStart.getDate() - 7);
+            }
+
+            // Calculate hours per category
+            const stats = {};
+            Object.keys(categories).forEach(cat => stats[cat] = 0);
+
+            let totalHours = 0;
+            let completedCount = 0;
+            let totalCount = events.length;
+
+            events.forEach(evt => {
+                const hours = calculateEventHours(evt);
+                if (hours > 0) {
+                    stats[evt.category] = (stats[evt.category] || 0) + hours;
+                    totalHours += hours;
+                }
+                if (evt.completed) completedCount++;
+            });
+
+            // Update stat cards
+            document.getElementById('statRevision').textContent = `${(stats.revision || 0).toFixed(1)}h`;
+            document.getElementById('statSport').textContent = `${(stats.sport || 0).toFixed(1)}h`;
+            document.getElementById('statCoran').textContent = `${(stats.coran || 0).toFixed(1)}h`;
+            document.getElementById('statProjet').textContent = `${(stats.projet || 0).toFixed(1)}h`;
+            document.getElementById('totalEvents').textContent = totalCount;
+            document.getElementById('totalHours').textContent = `${totalHours.toFixed(0)}h`;
+            document.getElementById('completionRate').textContent = totalCount > 0 ? `${Math.round((completedCount/totalCount)*100)}%` : '0%';
+
+            // Category distribution
+            const categoryStats = document.getElementById('categoryStats');
+            const sortedStats = Object.entries(stats)
+                .filter(([_, hours]) => hours > 0)
+                .sort((a, b) => b[1] - a[1]);
+
+            categoryStats.innerHTML = sortedStats.length > 0 ? sortedStats.map(([cat, hours]) => {
+                const percentage = totalHours > 0 ? (hours / totalHours) * 100 : 0;
+                const catInfo = categories[cat];
+                return `
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>${catInfo.icon} ${catInfo.name}</span>
+                            <span>${hours.toFixed(1)}h</span>
+                        </div>
+                        <div class="progress-custom">
+                            <div class="progress-bar-custom" style="width: ${percentage}%; background: ${catInfo.color};"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('') : '<p class="text-muted">Aucune donnée</p>';
+
+            // Top categories
+            document.getElementById('topCategories').innerHTML = sortedStats.slice(0, 3).map(([cat, hours], idx) => {
+                const medals = ['🥇', '🥈', '🥉'];
+                const catInfo = categories[cat];
+                return `
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span style="font-size: 1.5rem;">${medals[idx]}</span>
+                        <span>${catInfo.icon} ${catInfo.name}</span>
+                        <span class="ms-auto">${hours.toFixed(1)}h</span>
+                    </div>
+                `;
+            }).join('') || '<p class="text-muted">Aucune donnée</p>';
+
+            renderWeeklyChart(weekStart);
+        }
+
+        function calculateEventHours(evt) {
+            const start = evt.startTime.split(':').map(Number);
+            const end = evt.endTime.split(':').map(Number);
+            let hours = (end[0] + end[1]/60) - (start[0] + start[1]/60);
+            if (hours < 0) hours += 24; // Handle overnight events
+            return Math.max(0, hours);
+        }
+
+        function renderWeeklyChart(weekStart) {
+            const chart = document.getElementById('weeklyChart');
+            const dailyHours = [];
+
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(weekStart);
+                date.setDate(date.getDate() + i);
+                const dateStr = formatDate(date);
+                
+                const dayEvents = events.filter(e => e.date === dateStr);
+                let hours = 0;
+                dayEvents.forEach(evt => hours += calculateEventHours(evt));
+                dailyHours.push({ day: days[i], hours: Math.max(0, hours) });
+            }
+
+            const maxHours = Math.max(...dailyHours.map(d => d.hours), 1);
+            
+            chart.innerHTML = dailyHours.map(d => `
+                <div class="chart-bar-container">
+                    <div class="chart-value">${d.hours.toFixed(1)}h</div>
+                    <div class="chart-bar" style="height: ${(d.hours / maxHours) * 150}px"></div>
+                    <div class="chart-label">${d.day}</div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== TIMER ====================
+        function setTimer(minutes) {
+            timerSeconds = minutes * 60;
+            timerStartMinutes = minutes;
+            updateTimerDisplay();
+        }
+
+        function setCustomTimer() {
+            const minutes = parseInt(document.getElementById('customMinutes').value);
+            if (minutes && minutes > 0 && minutes <= 180) {
+                setTimer(minutes);
+                document.getElementById('customMinutes').value = '';
+            } else {
+                showToast('error', 'Erreur', 'Entrez une valeur entre 1 et 180 minutes');
+            }
+        }
+
+        function startTimer() {
+            if (timerRunning) return;
+            
+            timerRunning = true;
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('pauseBtn').style.display = 'inline-flex';
+
+            // Focus mode
+            if (document.getElementById('focusMode').checked) {
+                document.body.classList.add('focus-mode');
+            }
+
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                
+                if (timerSeconds <= 0) {
+                    completeTimerSession();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            document.getElementById('startBtn').style.display = 'inline-flex';
+            document.getElementById('pauseBtn').style.display = 'none';
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerSeconds = timerStartMinutes * 60;
+            updateTimerDisplay();
+            document.getElementById('startBtn').style.display = 'inline-flex';
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.body.classList.remove('focus-mode');
+        }
+
+        function completeTimerSession() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            document.getElementById('startBtn').style.display = 'inline-flex';
+            document.getElementById('pauseBtn').style.display = 'none';
+            document.body.classList.remove('focus-mode');
+            
+            const category = document.getElementById('timerCategory').value;
+            timerSessions.push({
+                id: Date.now().toString(),
+                category,
+                duration: timerStartMinutes,
+                date: formatDate(new Date()),
+                time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            });
+            localStorage.setItem('timerSessions', JSON.stringify(timerSessions));
+            renderTimerSessions();
+            
+            // Play notification sound
+            playNotificationSound();
+            showToast('success', '⏰ Session terminée!', `${timerStartMinutes} minutes de ${categories[category].name} complétées!`);
+            sendBrowserNotification('Session terminée!', `${timerStartMinutes} minutes de ${categories[category].name} complétées!`);
+            
+            timerSeconds = timerStartMinutes * 60;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerSeconds / 60);
+            const seconds = timerSeconds % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Update page title
+            if (timerRunning) {
+                document.title = `${minutes}:${seconds.toString().padStart(2, '0')} - Mon Planning`;
+            } else {
+                document.title = 'Mon Planning Personnel Pro';
+            }
+        }
+
+        function renderTimerSessions() {
+            const container = document.getElementById('timerSessions');
+            const today = formatDate(new Date());
+            const todaySessions = timerSessions.filter(s => s.date === today);
+
+            if (todaySessions.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">Aucune session aujourd\'hui</p>';
+                document.getElementById('totalSessionTime').textContent = '0 min';
+                return;
+            }
+
+            container.innerHTML = todaySessions.map(s => {
+                const cat = categories[s.category];
+                return `
+                    <div class="task-item">
+                        <span style="font-size: 1.2rem;">${cat.icon}</span>
+                        <div class="task-info">
+                            <div class="task-title">${cat.name}</div>
+                            <div class="task-time">${s.time}</div>
+                        </div>
+                        <span>${s.duration} min</span>
+                    </div>
+                `;
+            }).join('');
+
+            const totalMins = todaySessions.reduce((acc, s) => acc + s.duration, 0);
+            document.getElementById('totalSessionTime').textContent = totalMins >= 60 
+                ? `${Math.floor(totalMins/60)}h ${totalMins%60}min`
+                : `${totalMins} min`;
+        }
+
+        // ==================== GOALS ====================
+        function saveGoal() {
+            const title = document.getElementById('goalTitle').value.trim();
+            const category = document.getElementById('goalCategory').value;
+            const target = parseInt(document.getElementById('goalTarget').value);
+            const unit = document.getElementById('goalUnit').value || 'unités';
+            const deadline = document.getElementById('goalDeadline').value;
+
+            if (!title || !target || !deadline) {
+                showToast('error', 'Erreur', 'Veuillez remplir tous les champs obligatoires');
+                return;
+            }
+
+            goals.push({
+                id: Date.now().toString(),
+                title,
+                category,
+                target,
+                current: 0,
+                unit,
+                deadline,
+                createdAt: new Date().toISOString()
+            });
+
+            localStorage.setItem('plannerGoals', JSON.stringify(goals));
+            document.getElementById('goalForm').reset();
+            bootstrap.Modal.getInstance(document.getElementById('addGoalModal')).hide();
+            renderGoals();
+            showToast('success', 'Succès', 'Objectif ajouté!');
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goalsList');
+            
+            if (goals.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="bi bi-trophy fs-1 text-muted"></i>
+                        <p class="text-muted mt-2">Aucun objectif défini</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = goals.map(goal => {
+                const cat = categories[goal.category] || categories.personnel;
+                const percentage = Math.min((goal.current / goal.target) * 100, 100);
+                const daysLeft = Math.ceil((new Date(goal.deadline) - new Date()) / (1000 * 60 * 60 * 24));
+                const isOverdue = daysLeft < 0;
+                const isComplete = percentage >= 100;
+                
+                return `
+                    <div class="goal-item ${isComplete ? 'border border-success' : ''}">
+                        <div class="goal-header">
+                            <div class="goal-title">${cat.icon} ${goal.title}</div>
+                            <div class="goal-percentage">${percentage.toFixed(0)}%</div>
+                        </div>
+                        <div class="progress-custom mb-2">
+                            <div class="progress-bar-custom" style="width: ${percentage}%; background: ${isComplete ? '#43e97b' : cat.color};"></div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="${isOverdue ? 'text-danger' : 'text-muted'}">
+                                ${goal.current}/${goal.target} ${goal.unit} • 
+                                ${isComplete ? '✅ Complété!' : isOverdue ? '⚠️ En retard' : `${daysLeft} jours restants`}
+                            </small>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-light btn-sm" onclick="updateGoalProgress('${goal.id}', -1)" ${goal.current <= 0 ? 'disabled' : ''}>
+                                    <i class="bi bi-dash"></i>
+                                </button>
+                                <button class="btn btn-outline-light btn-sm" onclick="updateGoalProgress('${goal.id}', 1)" ${isComplete ? 'disabled' : ''}>
+                                    <i class="bi bi-plus"></i>
+                                </button>
+                                <button class="btn btn-outline-danger btn-sm" onclick="deleteGoal('${goal.id}')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateGoalProgress(goalId, delta) {
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                goal.current = Math.max(0, Math.min(goal.target, goal.current + delta));
+                localStorage.setItem('plannerGoals', JSON.stringify(goals));
+                renderGoals();
+                
+                if (goal.current === goal.target) {
+                    showToast('success', '🎉 Félicitations!', `Objectif "${goal.title}" atteint!`);
+                    checkBadges();
+                }
+            }
+        }
+
+        function deleteGoal(goalId) {
+            if (confirm('Supprimer cet objectif?')) {
+                goals = goals.filter(g => g.id !== goalId);
+                localStorage.setItem('plannerGoals', JSON.stringify(goals));
+                renderGoals();
+            }
+        }
+
+        // ==================== HABITS ====================
+        function renderHabits() {
+            const container = document.getElementById('habitsChecklist');
+            const today = formatDate(new Date());
+            
+            if (!habits[today]) {
+                habits[today] = {};
+            }
+
+            container.innerHTML = defaultHabits.map(habit => {
+                const isChecked = habits[today][habit.id] || false;
+                return `
+                    <div class="task-item">
+                        <div class="task-checkbox ${isChecked ? 'completed' : ''}" onclick="toggleHabit('${habit.id}')">
+                            ${isChecked ? '<i class="bi bi-check text-white"></i>' : ''}
+                        </div>
+                        <span>${habit.icon} ${habit.name}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleHabit(habitId) {
+            const today = formatDate(new Date());
+            if (!habits[today]) habits[today] = {};
+            habits[today][habitId] = !habits[today][habitId];
+            localStorage.setItem('habits', JSON.stringify(habits));
+            renderHabits();
+            updateStreak();
+        }
+
+        // ==================== STREAK & BADGES ====================
+        function updateStreak() {
+            let streak = 0;
+            const today = new Date();
+            
+            for (let i = 0; i < 365; i++) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = formatDate(date);
+                
+                const dayEvents = events.filter(e => e.date === dateStr && e.completed);
+                const dayHabits = habits[dateStr] ? Object.values(habits[dateStr]).filter(Boolean).length : 0;
+                
+                if (dayEvents.length > 0 || dayHabits > 0) {
+                    streak++;
+                } else if (i > 0) {
+                    break;
+                }
+            }
+
+            document.getElementById('streakCount').textContent = streak;
+            
+            const bestStreak = Math.max(streak, parseInt(localStorage.getItem('bestStreak') || '0'));
+            localStorage.setItem('bestStreak', bestStreak.toString());
+            document.getElementById('bestStreak').textContent = bestStreak;
+            
+            localStorage.setItem('currentStreak', streak.toString());
+        }
+
+        function renderBadges() {
+            const container = document.getElementById('badgesList');
+            const badges = [];
+            
+            const streak = parseInt(localStorage.getItem('currentStreak') || '0');
+            const totalEvents = events.length;
+            const completedGoals = goals.filter(g => g.current >= g.target).length;
+            
+            if (streak >= 7) badges.push({ icon: '🔥', name: '7 jours' });
+            if (streak >= 30) badges.push({ icon: '⭐', name: '30 jours' });
+            if (streak >= 100) badges.push({ icon: '💎', name: '100 jours' });
+            if (totalEvents >= 50) badges.push({ icon: '📅', name: '50 events' });
+            if (totalEvents >= 100) badges.push({ icon: '🏆', name: '100 events' });
+            if (completedGoals >= 1) badges.push({ icon: '🎯', name: '1er objectif' });
+            if (completedGoals >= 5) badges.push({ icon: '🏅', name: '5 objectifs' });
+
+            container.innerHTML = badges.length > 0 
+                ? badges.map(b => `<span class="badge bg-warning text-dark">${b.icon} ${b.name}</span>`).join('')
+                : '<p class="text-muted small">Complete des objectifs pour débloquer des badges!</p>';
+        }
+
+        function checkBadges() {
+            renderBadges();
+        }
+
+        // ==================== REMINDERS ====================
+        function openReminderPanel() {
+            document.getElementById('reminderPanel').classList.add('open');
+            document.getElementById('reminderOverlay').classList.add('open');
+            renderReminders();
+        }
+
+        function closeReminderPanel() {
+            document.getElementById('reminderPanel').classList.remove('open');
+            document.getElementById('reminderOverlay').classList.remove('open');
+        }
+
+        function addReminder() {
+            const title = document.getElementById('reminderTitle').value.trim();
+            const dateTime = document.getElementById('reminderDateTime').value;
+
+            if (!title || !dateTime) {
+                showToast('error', 'Erreur', 'Veuillez remplir tous les champs');
+                return;
+            }
+
+            reminders.push({
+                id: Date.now().toString(),
+                title,
+                dateTime: new Date(dateTime).toISOString(),
+                triggered: false
+            });
+
+            localStorage.setItem('plannerReminders', JSON.stringify(reminders));
+            document.getElementById('reminderForm').reset();
+            renderReminders();
+            updateReminderBadge();
+            showToast('success', 'Succès', 'Rappel ajouté!');
+        }
+
+        function renderReminders() {
+            const container = document.getElementById('reminderList');
+            const now = new Date();
+            
+            const activeReminders = reminders
+                .filter(r => !r.triggered && new Date(r.dateTime) > now)
+                .sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+
+            if (activeReminders.length === 0) {
+                container.innerHTML = '<p class="text-muted">Aucun rappel actif</p>';
+                return;
+            }
+
+            container.innerHTML = activeReminders.map(r => `
+                <div class="task-item">
+                    <i class="bi bi-bell text-warning"></i>
+                    <div class="task-info">
+                        <div class="task-title">${r.title}</div>
+                        <div class="task-time">${formatDateTime(new Date(r.dateTime))}</div>
+                    </div>
+                    <button class="task-action-btn delete" onclick="deleteReminder('${r.id}')">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+
+            updateReminderBadge();
+        }
+
+        function deleteReminder(reminderId) {
+            reminders = reminders.filter(r => r.id !== reminderId);
+            localStorage.setItem('plannerReminders', JSON.stringify(reminders));
+            renderReminders();
+        }
+
+        function checkReminders() {
+            const now = new Date();
+            
+            reminders.forEach(reminder => {
+                if (reminder.triggered) return;
+                
+                const reminderTime = new Date(reminder.dateTime);
+                const diff = reminderTime - now;
+                
+                if (diff <= 0 && diff > -60000) { // Within last minute
+                    reminder.triggered = true;
+                    localStorage.setItem('plannerReminders', JSON.stringify(reminders));
+                    
+                    showToast('warning', '⏰ Rappel', reminder.title);
+                    sendBrowserNotification('Rappel', reminder.title);
+                    playNotificationSound();
+                }
+            });
+
+            updateReminderBadge();
+        }
+
+        function updateReminderBadge() {
+            const badge = document.getElementById('reminderBadge');
+            const activeCount = reminders.filter(r => !r.triggered && new Date(r.dateTime) > new Date()).length;
+            
+            if (activeCount > 0) {
+                badge.textContent = activeCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        // ==================== NOTIFICATIONS ====================
+        function toggleNotifications() {
+            const enabled = document.getElementById('enableNotifications').checked;
+            
+            if (enabled) {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        localStorage.setItem('notificationsEnabled', 'true');
+                        showToast('success', 'Activé', 'Notifications activées!');
+                    } else {
+                        document.getElementById('enableNotifications').checked = false;
+                        showToast('error', 'Erreur', 'Permission refusée');
+                    }
+                });
+            } else {
+                localStorage.setItem('notificationsEnabled', 'false');
+            }
+        }
+
+        function sendBrowserNotification(title, body) {
+            if (localStorage.getItem('notificationsEnabled') === 'true' && Notification.permission === 'granted') {
+                new Notification(title, {
+                    body,
+                    icon: '📅',
+                    badge: '📅'
+                });
+            }
+        }
+
+        function testNotification() {
+            if (Notification.permission === 'granted') {
+                sendBrowserNotification('Test', 'Les notifications fonctionnent!');
+                showToast('success', 'Test', 'Notification envoyée!');
+            } else {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        sendBrowserNotification('Test', 'Les notifications fonctionnent!');
+                    }
+                });
+            }
+        }
+
+        function playNotificationSound() {
+            const audio = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2teleQQHcJ3LqYN0RRlrosSwaV0/I3+qx7d/YjUhZqjGs3llOiBqqcazeWI1IGWqx7N5YzQgY6rIs3lgNCBjq8mzeWE0IGKsyrN5YTQgYqvKs3lhNCBjrMqzeWE0');
+            audio.play().catch(() => {});
+        }
+
+        // ==================== TEMPLATES ====================
+        function applyTemplate(templateName) {
+            if (!confirm(`Appliquer le modèle "${templateName}"? Les événements existants de cette semaine seront conservés.`)) {
+                return;
+            }
+
+            const templates = {
+                etudiant: [
+                    { day: 1, startTime: '08:00', endTime: '12:00', title: 'Cours', category: 'cours' },
+                    { day: 1, startTime: '14:00', endTime: '16:00', title: 'Révision', category: 'revision' },
+                    { day: 2, startTime: '08:00', endTime: '12:00', title: 'Cours', category: 'cours' },
+                    { day: 2, startTime: '14:00', endTime: '16:00', title: 'Projet', category: 'projet' },
+                    { day: 3, startTime: '08:00', endTime: '12:00', title: 'Cours', category: 'cours' },
+                    { day: 3, startTime: '17:00', endTime: '18:00', title: 'Sport', category: 'sport' },
+                    { day: 4, startTime: '08:00', endTime: '12:00', title: 'Cours', category: 'cours' },
+                    { day: 4, startTime: '14:00', endTime: '17:00', title: 'Révision', category: 'revision' },
+                    { day: 5, startTime: '08:00', endTime: '12:00', title: 'Cours', category: 'cours' },
+                    { day: 5, startTime: '14:00', endTime: '16:00', title: 'Loisirs', category: 'loisir' },
+                    { day: 6, startTime: '10:00', endTime: '12:00', title: 'Révision', category: 'revision' },
+                    { day: 6, startTime: '15:00', endTime: '17:00', title: 'Sport', category: 'sport' },
+                ],
+                musulman: [
+                    { day: 0, startTime: '05:30', endTime: '06:00', title: 'Fajr', category: 'priere' },
+                    { day: 0, startTime: '06:00', endTime: '07:00', title: 'Coran', category: 'coran' },
+                    { day: 0, startTime: '12:30', endTime: '13:00', title: 'Dhuhr', category: 'priere' },
+                    { day: 0, startTime: '15:30', endTime: '16:00', title: 'Asr', category: 'priere' },
+                    { day: 0, startTime: '18:30', endTime: '19:00', title: 'Maghrib', category: 'priere' },
+                    { day: 0, startTime: '20:00', endTime: '20:30', title: 'Isha', category: 'priere' },
+                    { day: 0, startTime: '21:00', endTime: '22:00', title: 'Coran/Révision religieuse', category: 'coran' },
+                ],
+                productif: [
+                    { day: 1, startTime: '06:00', endTime: '08:00', title: 'Deep Work', category: 'travail' },
+                    { day: 1, startTime: '09:00', endTime: '12:00', title: 'Projet principal', category: 'projet' },
+                    { day: 1, startTime: '14:00', endTime: '17:00', title: 'Travail', category: 'travail' },
+                    { day: 2, startTime: '06:00', endTime: '08:00', title: 'Deep Work', category: 'travail' },
+                    { day: 2, startTime: '09:00', endTime: '12:00', title: 'Projet principal', category: 'projet' },
+                    { day: 2, startTime: '14:00', endTime: '17:00', title: 'Travail', category: 'travail' },
+                ],
+                equilibre: [
+                    { day: 1, startTime: '07:00', endTime: '08:00', title: 'Sport matinal', category: 'sport' },
+                    { day: 1, startTime: '09:00', endTime: '12:00', title: 'Travail', category: 'travail' },
+                    { day: 1, startTime: '12:30', endTime: '13:30', title: 'Déjeuner', category: 'repas' },
+                    { day: 1, startTime: '14:00', endTime: '17:00', title: 'Travail', category: 'travail' },
+                    { day: 1, startTime: '18:00', endTime: '19:00', title: 'Loisir', category: 'loisir' },
+                    { day: 1, startTime: '22:00', endTime: '22:30', title: 'Lecture/Repos', category: 'repos' },
+                ]
+            };
+
+            const template = templates[templateName];
+            if (!template) return;
+
+            const weekStart = getWeekStart(new Date());
+
+            template.forEach(item => {
+                // For musulman template, apply to all days
+                const daysToApply = templateName === 'musulman' ? [0,1,2,3,4,5,6] : [item.day];
+                
+                daysToApply.forEach(dayOffset => {
+                    const date = new Date(weekStart);
+                    date.setDate(date.getDate() + dayOffset);
+                    
+                    events.push({
+                        id: Date.now().toString() + Math.random(),
+                        title: item.title,
+                        category: item.category,
+                        date: formatDate(date),
+                        startTime: item.startTime,
+                        endTime: item.endTime,
+                        description: '',
+                        priority: 'medium',
+                        completed: false,
+                        createdAt: new Date().toISOString()
+                    });
+                });
+            });
+
+            saveEvents();
+            refreshAllViews();
+            showToast('success', 'Succès', `Modèle "${templateName}" appliqué!`);
+        }
+
+        // ==================== EXPORT/IMPORT ====================
+        function exportToPDF() {
+            showToast('info', 'Export', 'Génération du PDF...');
+            
+            const element = document.getElementById('weekCalendarCard');
+            const opt = {
+                margin: 10,
+                filename: `planning_${formatDate(new Date())}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                showToast('success', 'Succès', 'PDF téléchargé!');
+            });
+        }
+
+        function exportToJSON() {
+            const data = {
+                events,
+                goals,
+                reminders,
+                timerSessions,
+                habits,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `planning_backup_${formatDate(new Date())}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('success', 'Succès', 'Données exportées!');
+        }
+
+        function exportToCSV() {
+            const headers = ['Date', 'Titre', 'Catégorie', 'Début', 'Fin', 'Complété'];
+            const rows = events.map(e => [
+                e.date,
+                `"${e.title}"`,
+                categories[e.category]?.name || e.category,
+                e.startTime,
+                e.endTime,
+                e.completed ? 'Oui' : 'Non'
+            ]);
+            
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `planning_${formatDate(new Date())}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('success', 'Succès', 'CSV exporté!');
+        }
+
+        function printCalendar() {
+            window.print();
+        }
+
+        function importData() {
+            const file = document.getElementById('importFile').files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.events) events = [...events, ...data.events];
+                    if (data.goals) goals = [...goals, ...data.goals];
+                    if (data.reminders) reminders = [...reminders, ...data.reminders];
+                    if (data.timerSessions) timerSessions = [...timerSessions, ...data.timerSessions];
+                    if (data.habits) habits = { ...habits, ...data.habits };
+                    
+                    saveEvents();
+                    localStorage.setItem('plannerGoals', JSON.stringify(goals));
+                    localStorage.setItem('plannerReminders', JSON.stringify(reminders));
+                    localStorage.setItem('timerSessions', JSON.stringify(timerSessions));
+                    localStorage.setItem('habits', JSON.stringify(habits));
+                    
+                    refreshAllViews();
+                    showToast('success', 'Succès', 'Données importées!');
+                } catch (err) {
+                    showToast('error', 'Erreur', 'Fichier invalide');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ Êtes-vous sûr? Toutes les données seront supprimées définitivement!')) {
+                if (confirm('Cette action est irréversible. Continuer?')) {
+                    localStorage.clear();
+                    events = [];
+                    goals = [];
+                    reminders = [];
+                    timerSessions = [];
+                    habits = {};
+                    refreshAllViews();
+                    showToast('info', 'Réinitialisé', 'Toutes les données ont été supprimées');
+                }
+            }
+        }
+
+        // ==================== UTILITIES ====================
+        function refreshAllViews() {
+            renderWeekCalendar();
+            renderMonthCalendar();
+            renderTodayTasks();
+            renderUpcomingEvents();
+            renderStats();
+            renderGoals();
+            renderTimerSessions();
+            renderHabits();
+            renderBadges();
+            renderReminders();
+            updateStreak();
+        }
+
+        function setRandomQuote() {
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('quoteText').textContent = `"${quote.text}"`;
+            document.getElementById('quoteAuthor').textContent = `— ${quote.author}`;
+        }
+
+        function setRandomTip() {
+            const tip = tips[Math.floor(Math.random() * tips.length)];
+            document.getElementById('tipText').textContent = tip;
+        }
+
+        function showToast(type, title, message) {
+            const container = document.getElementById('toastContainer');
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            const toast = document.createElement('div');
+            toast.className = 'custom-toast';
+            toast.innerHTML = `
+                <span class="toast-icon">${icons[type] || '📌'}</span>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="bi bi-x"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            const icon = document.getElementById('themeIcon');
+            
+            if (document.body.classList.contains('light-theme')) {
+                icon.classList.replace('bi-moon-fill', 'bi-sun-fill');
+                localStorage.setItem('theme', 'light');
+            } else {
+                icon.classList.replace('bi-sun-fill', 'bi-moon-fill');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Load saved theme
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-theme');
+            document.getElementById('themeIcon').classList.replace('bi-moon-fill', 'bi-sun-fill');
+        }
+
+        function filterByCategory(category) {
+            document.getElementById('filterCategory').value = category;
+            renderTodayTasks();
+            
+            // Switch to today tab
+            const todayTab = document.querySelector('#today-tab');
+            bootstrap.Tab.getOrCreateInstance(todayTab).show();
+        }
+    </script>
+</body>
+</html>
